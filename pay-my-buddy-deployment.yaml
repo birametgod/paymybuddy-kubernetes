@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pay-my-buddy-deployment
+  namespace: pay-my-buddy
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: pay-my-buddy
+  template:
+    metadata:
+      labels:
+        app: pay-my-buddy
+    spec:
+      containers:
+      - name: pay-my-buddy
+        image: birametgod/paymybuddy:v1
+        env:
+          - name: SPRING_DATASOURCE_USERNAME
+            value: paymybuddy
+          - name: SPRING_DATASOURCE_PASSWORD
+            valueFrom:            
+              secretKeyRef: 
+                name: pay-my-buddy-secrets
+                key: pay_my_buddy_db_password
+          - name: SPRING_DATASOURCE_URL
+            value: jdbc:mysql://mysql-service:3306/db_paymybuddy
+        ports:
+        - containerPort: 8080
+        volumeMounts:
+        - name: pay-my-buddy-data
+          mountPath: /data
+      volumes:
+      - name: pay-my-buddy-data
+        hostPath:
+          path: /data
+          type: DirectoryOrCreate
+    
